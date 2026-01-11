@@ -3,20 +3,20 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DeepgramSTT, deepgramTTS } from '../utils/deepgram';
 import { evaluateTechnicalResponse } from '../utils/openai';
 import { TECHNICAL_TOPICS } from '../data/questions';
+import { useTheme } from '../context/ThemeContext';
 
 const LANGUAGES = ['Python', 'JavaScript', 'Java', 'C++', 'C', 'Go', 'Ruby'];
 
 export default function TechnicalInterview() {
+  const { darkMode } = useTheme();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   
-  // Setup phase
   const [setupComplete, setSetupComplete] = useState(false);
   const [difficulty, setDifficulty] = useState('medium');
   const [topic, setTopic] = useState('Arrays & Strings');
   const [language, setLanguage] = useState('Python');
   
-  // Interview phase
   const [question, setQuestion] = useState(null);
   const [code, setCode] = useState('');
   const [isListening, setIsListening] = useState(false);
@@ -37,17 +37,14 @@ export default function TechnicalInterview() {
   }, []);
 
   const startInterview = async () => {
-    // Select random question from chosen difficulty/topic
     const questions = TECHNICAL_TOPICS[topic][difficulty];
     const randomQuestion = questions[Math.floor(Math.random() * questions.length)];
     setQuestion(randomQuestion);
     setSetupComplete(true);
     
-    // Set initial code template with function signature
     const signature = randomQuestion.signatures[language];
     setCode(signature + '\n    // Your code here\n}');
     
-    // Speak the question
     setAiSpeaking(true);
     setStatus('AI is reading the question...');
     
@@ -148,16 +145,14 @@ export default function TechnicalInterview() {
     }
   };
 
-  // Setup screen
   if (!setupComplete) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-        <div className="max-w-2xl w-full bg-white rounded-2xl p-8 shadow-lg">
-          <h1 className="text-4xl font-bold text-gray-900 mb-8 text-center">Technical Interview Setup</h1>
+      <div className={`min-h-screen ${darkMode ? 'bg-gradient-to-br from-gray-900 to-gray-800' : 'bg-gradient-to-br from-blue-50 to-indigo-100'} flex items-center justify-center p-4`}>
+        <div className={`max-w-2xl w-full ${darkMode ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-8 shadow-lg`}>
+          <h1 className={`text-4xl font-bold ${darkMode ? 'text-white' : 'text-gray-900'} mb-8 text-center`}>Technical Interview Setup</h1>
           
-          {/* Difficulty Selector */}
           <div className="mb-8">
-            <label className="block text-lg font-semibold text-gray-900 mb-3">
+            <label className={`block text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-900'} mb-3`}>
               Difficulty Level
             </label>
             <div className="grid grid-cols-3 gap-4">
@@ -168,7 +163,7 @@ export default function TechnicalInterview() {
                   className={`py-4 px-6 rounded-lg font-bold capitalize transition-all ${
                     difficulty === diff
                       ? 'bg-blue-600 text-white shadow-lg scale-105'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                      : darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
                 >
                   {diff}
@@ -177,15 +172,16 @@ export default function TechnicalInterview() {
             </div>
           </div>
 
-          {/* Topic Selector */}
           <div className="mb-8">
-            <label className="block text-lg font-semibold text-gray-900 mb-3">
+            <label className={`block text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-900'} mb-3`}>
               Topic
             </label>
             <select
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
-              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg text-lg focus:border-blue-500 focus:outline-none"
+              className={`w-full px-4 py-3 border-2 rounded-lg text-lg focus:border-blue-500 focus:outline-none ${
+                darkMode ? 'bg-gray-700 text-white border-gray-600' : 'bg-white text-gray-900 border-gray-300'
+              }`}
             >
               {Object.keys(TECHNICAL_TOPICS).map(t => (
                 <option key={t} value={t}>{t}</option>
@@ -193,15 +189,16 @@ export default function TechnicalInterview() {
             </select>
           </div>
 
-          {/* Language Selector */}
           <div className="mb-8">
-            <label className="block text-lg font-semibold text-gray-900 mb-3">
+            <label className={`block text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-900'} mb-3`}>
               Programming Language
             </label>
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
-              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg text-lg focus:border-blue-500 focus:outline-none"
+              className={`w-full px-4 py-3 border-2 rounded-lg text-lg focus:border-blue-500 focus:outline-none ${
+                darkMode ? 'bg-gray-700 text-white border-gray-600' : 'bg-white text-gray-900 border-gray-300'
+              }`}
             >
               {LANGUAGES.map(lang => (
                 <option key={lang} value={lang}>{lang}</option>
@@ -209,7 +206,6 @@ export default function TechnicalInterview() {
             </select>
           </div>
 
-          {/* Start Button */}
           <button
             onClick={startInterview}
             className="w-full bg-blue-600 text-white py-4 rounded-lg text-xl font-bold hover:bg-blue-700 transition-colors shadow-lg"
@@ -219,7 +215,9 @@ export default function TechnicalInterview() {
 
           <button
             onClick={() => navigate('/')}
-            className="w-full mt-4 bg-gray-200 text-gray-700 py-3 rounded-lg hover:bg-gray-300 transition-colors"
+            className={`w-full mt-4 py-3 rounded-lg transition-colors ${
+              darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+            }`}
           >
             Back to Home
           </button>
@@ -228,45 +226,40 @@ export default function TechnicalInterview() {
     );
   }
 
-  // Interview screen
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4 py-8">
+    <div className={`min-h-screen ${darkMode ? 'bg-gradient-to-br from-gray-900 to-gray-800' : 'bg-gradient-to-br from-blue-50 to-indigo-100'} p-4 py-8`}>
       <div className="max-w-6xl mx-auto">
-        <div className="bg-white rounded-2xl p-8 shadow-lg">
-          {/* Header */}
+        <div className={`${darkMode ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-8 shadow-lg`}>
           <div className="mb-6">
             <div className="flex justify-between items-center mb-4">
-              <h1 className="text-3xl font-bold text-gray-900">Technical Interview</h1>
+              <h1 className={`text-3xl font-bold ${darkMode ? 'text-white' : 'text-gray-900'}`}>Technical Interview</h1>
               <div className="text-right">
-                <span className="text-sm text-gray-600 block">{difficulty} • {topic}</span>
+                <span className={`text-sm block ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>{difficulty} • {topic}</span>
                 <span className="text-sm text-blue-600 font-semibold">{language}</span>
               </div>
             </div>
           </div>
 
-          {/* Question */}
-          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-6 mb-6 border-2 border-blue-100">
-            <h3 className="text-2xl font-bold text-gray-900 mb-4">{question.title}</h3>
-            <p className="text-gray-800 mb-4 leading-relaxed">
+          <div className={`${darkMode ? 'bg-gradient-to-r from-blue-900 to-indigo-900 border-blue-700' : 'bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-100'} rounded-xl p-6 mb-6 border-2`}>
+            <h3 className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-900'} mb-4`}>{question.title}</h3>
+            <p className={`${darkMode ? 'text-gray-200' : 'text-gray-800'} mb-4 leading-relaxed`}>
               {question.description}
             </p>
             
-            {/* Examples */}
             <div className="mb-4">
-              <p className="font-semibold text-gray-900 mb-2">Examples:</p>
+              <p className={`font-semibold ${darkMode ? 'text-gray-200' : 'text-gray-900'} mb-2`}>Examples:</p>
               {question.examples.map((ex, i) => (
-                <div key={i} className="bg-white rounded-lg p-3 mb-2">
-                  <p className="text-sm"><strong>Input:</strong> {ex.input}</p>
-                  <p className="text-sm"><strong>Output:</strong> {ex.output}</p>
-                  {ex.explanation && <p className="text-sm text-gray-600 mt-1"><strong>Explanation:</strong> {ex.explanation}</p>}
+                <div key={i} className={`${darkMode ? 'bg-gray-700' : 'bg-white'} rounded-lg p-3 mb-2`}>
+                  <p className={`text-sm ${darkMode ? 'text-gray-300' : 'text-gray-900'}`}><strong>Input:</strong> {ex.input}</p>
+                  <p className={`text-sm ${darkMode ? 'text-gray-300' : 'text-gray-900'}`}><strong>Output:</strong> {ex.output}</p>
+                  {ex.explanation && <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'} mt-1`}><strong>Explanation:</strong> {ex.explanation}</p>}
                 </div>
               ))}
             </div>
             
-            {/* Constraints */}
-            <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200">
-              <p className="font-semibold text-gray-900 mb-1">Constraints:</p>
-              <ul className="text-sm text-gray-700 space-y-1">
+            <div className={`${darkMode ? 'bg-yellow-900 border-yellow-700' : 'bg-yellow-50 border-yellow-200'} rounded-lg p-3 border`}>
+              <p className={`font-semibold ${darkMode ? 'text-yellow-200' : 'text-gray-900'} mb-1`}>Constraints:</p>
+              <ul className={`text-sm ${darkMode ? 'text-yellow-100' : 'text-gray-700'} space-y-1`}>
                 {question.constraints.map((constraint, i) => (
                   <li key={i}>• {constraint}</li>
                 ))}
@@ -274,34 +267,33 @@ export default function TechnicalInterview() {
             </div>
           </div>
 
-          {/* Status */}
           <div className="mb-6 text-center">
             <p className={`text-lg font-semibold ${
               aiSpeaking ? 'text-purple-600' : 
-              isListening ? 'text-green-600' : 'text-gray-700'
+              isListening ? 'text-green-600' : darkMode ? 'text-gray-300' : 'text-gray-700'
             }`}>
               {status}
             </p>
           </div>
 
-          {/* Code Editor */}
           <div className="mb-6">
-            <label className="block text-lg font-semibold text-gray-900 mb-3">
+            <label className={`block text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-900'} mb-3`}>
               Your Code ({language})
             </label>
             <textarea
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder={`Write your ${language} solution here...\n\nFunction signature, logic, etc.`}
-              className="w-full h-64 px-4 py-3 border-2 border-gray-300 rounded-lg font-mono text-sm focus:border-blue-500 focus:outline-none resize-none"
+              className={`w-full h-64 px-4 py-3 border-2 rounded-lg font-mono text-sm focus:border-blue-500 focus:outline-none resize-none ${
+                darkMode ? 'bg-gray-900 text-gray-200 border-gray-700' : 'bg-white text-gray-900 border-gray-300'
+              }`}
               disabled={submitted}
             />
           </div>
 
-          {/* Voice Explanation Section */}
-          <div className="mb-6 bg-gray-50 rounded-xl p-6 border-2 border-gray-200">
+          <div className={`mb-6 ${darkMode ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-200'} rounded-xl p-6 border-2`}>
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-semibold text-gray-900">Explain Your Approach</h3>
+              <h3 className={`text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-900'}`}>Explain Your Approach</h3>
               <button
                 onClick={isListening ? stopListening : startListening}
                 disabled={aiSpeaking || submitted}
@@ -316,9 +308,9 @@ export default function TechnicalInterview() {
             </div>
 
             {(transcript || interimTranscript) && (
-              <div className="bg-white rounded-lg p-4">
-                <p className="text-sm font-semibold text-gray-600 mb-2">Your Explanation:</p>
-                <p className="text-gray-800">
+              <div className={`${darkMode ? 'bg-gray-800' : 'bg-white'} rounded-lg p-4`}>
+                <p className={`text-sm font-semibold ${darkMode ? 'text-gray-300' : 'text-gray-600'} mb-2`}>Your Explanation:</p>
+                <p className={darkMode ? 'text-gray-200' : 'text-gray-800'}>
                   {transcript}
                   {interimTranscript && (
                     <span className="text-gray-400 italic"> {interimTranscript}</span>
@@ -328,13 +320,12 @@ export default function TechnicalInterview() {
             )}
 
             {!transcript && !interimTranscript && (
-              <p className="text-gray-500 text-center py-4">
+              <p className={`${darkMode ? 'text-gray-400' : 'text-gray-500'} text-center py-4`}>
                 Click the microphone to explain your approach, time complexity, and reasoning
               </p>
             )}
           </div>
 
-          {/* Submit Button */}
           <div className="flex gap-4">
             <button
               onClick={submitSolution}
@@ -351,15 +342,16 @@ export default function TechnicalInterview() {
             <button
               onClick={() => navigate('/')}
               disabled={submitted}
-              className="px-8 py-4 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+              className={`px-8 py-4 rounded-lg transition-colors ${
+                darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+              }`}
             >
               Exit
             </button>
           </div>
 
-          {/* Helper Text */}
-          <div className="mt-6 bg-blue-50 rounded-lg p-4">
-            <p className="text-sm text-gray-700">
+          <div className={`mt-6 ${darkMode ? 'bg-blue-900' : 'bg-blue-50'} rounded-lg p-4`}>
+            <p className={`text-sm ${darkMode ? 'text-blue-200' : 'text-gray-700'}`}>
               <strong>💡 Tips:</strong> Write your code, then use the microphone to explain your approach, 
               discuss time/space complexity, and walk through your solution step by step.
             </p>

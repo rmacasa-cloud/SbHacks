@@ -3,8 +3,10 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { DeepgramSTT, deepgramTTS } from '../utils/deepgram';
 import { evaluateBehavioralResponse } from '../utils/openai';
 import { BEHAVIORAL_QUESTIONS } from '../data/questions';
+import { useTheme } from '../context/ThemeContext';
 
 export default function BehavioralInterview() {
+  const { darkMode } = useTheme();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const numQuestions = parseInt(searchParams.get('count')) || 3;
@@ -196,12 +198,12 @@ export default function BehavioralInterview() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+    <div className={`min-h-screen ${darkMode ? 'bg-gradient-to-br from-gray-900 to-gray-800' : 'bg-gradient-to-br from-blue-50 to-indigo-100'} flex items-center justify-center p-4`}>
       <div className="max-w-3xl w-full">
-        <div className="bg-white rounded-2xl p-8 shadow-lg">
+        <div className={`${darkMode ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-8 shadow-lg`}>
           <div className="mb-6">
             <div className="flex justify-between items-center mb-4">
-              <h1 className="text-3xl font-bold text-gray-900">Behavioral Interview</h1>
+              <h1 className={`text-3xl font-bold ${darkMode ? 'text-white' : 'text-gray-900'}`}>Behavioral Interview</h1>
               <span className="text-lg font-semibold text-blue-600">
                 Question {currentQuestionIndex + 1} / {questions.length}
               </span>
@@ -214,8 +216,8 @@ export default function BehavioralInterview() {
             </div>
           </div>
 
-          <div className="bg-gradient-to-r from-green-50 to-green-100 rounded-xl p-6 mb-6 border-2 border-green-200">
-            <p className="text-xl text-gray-800 font-medium">
+          <div className={`${darkMode ? 'bg-gradient-to-r from-green-900 to-green-800 border-green-700' : 'bg-gradient-to-r from-green-50 to-green-100 border-green-200'} rounded-xl p-6 mb-6 border-2`}>
+            <p className={`text-xl ${darkMode ? 'text-gray-200' : 'text-gray-800'} font-medium`}>
               {questions[currentQuestionIndex]}
             </p>
           </div>
@@ -251,9 +253,9 @@ export default function BehavioralInterview() {
           </div>
 
           {(transcript || interimTranscript) && (
-            <div className="bg-gray-50 rounded-xl p-4 mb-6 min-h-[100px]">
-              <p className="text-sm font-semibold text-gray-600 mb-2">You're saying:</p>
-              <p className="text-gray-800">
+            <div className={`${darkMode ? 'bg-gray-700' : 'bg-gray-50'} rounded-xl p-4 mb-6 min-h-[100px]`}>
+            <p className={`text-sm font-semibold ${darkMode ? 'text-gray-300' : 'text-gray-600'} mb-2`}>You're saying:</p>
+            <p className={`${darkMode ? 'text-gray-200' : 'text-gray-800'}`}>
                 {transcript}
                 {interimTranscript && (
                   <span className="text-gray-400 italic"> {interimTranscript}</span>
