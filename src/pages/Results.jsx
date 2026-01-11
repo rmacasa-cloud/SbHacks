@@ -671,7 +671,7 @@ export default function Results() {
               Built for SB Hacks XII • Deepgram Challenge
             </p>
             <p className="text-xs text-gray-400">
-              Powered by Deepgram Nova-3 STT • Aura TTS • OpenAI
+              Powered by Deepgram Flux STT • Aura TTS • OpenAI
             </p>
           </div>
         </div>
