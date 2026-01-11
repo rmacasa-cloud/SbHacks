@@ -12,12 +12,11 @@ export class DeepgramSTT {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 
-      const wsUrl = `wss://api.deepgram.com/v1/listen?model=flux&punctuate=true&interim_results=true`;
+      const wsUrl = `wss://api.deepgram.com/v1/listen?model=nova-3&punctuate=true&interim_results=true`;
       this.socket = new WebSocket(wsUrl, ["token", this.apiKey]);
 
       this.socket.onopen = () => {
-        console.log("Deepgram connected with Flux Model");
-
+        console.log("Deepgram connected with Nova-3 Model");
         this.mediaRecorder = new MediaRecorder(stream, {
           mimeType: "audio/webm",
         });
