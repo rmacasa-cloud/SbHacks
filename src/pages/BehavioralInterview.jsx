@@ -1,11 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DeepgramSTT, deepgramTTS } from '../utils/deepgram';
 import { evaluateBehavioralResponse } from '../utils/openai';
 import { BEHAVIORAL_QUESTIONS } from '../data/questions';
+import { useTheme } from '../context/ThemeContext';
+import ThemeToggle from '../components/ThemeToggle';
 
 export default function BehavioralInterview() {
   const navigate = useNavigate();
+  const { isDark } = useTheme();
   const [searchParams] = useSearchParams();
   const numQuestions = parseInt(searchParams.get('count')) || 3;
   
@@ -15,7 +18,7 @@ export default function BehavioralInterview() {
   const [transcript, setTranscript] = useState('');
   const [interimTranscript, setInterimTranscript] = useState('');
   const [aiSpeaking, setAiSpeaking] = useState(true);
-  const [status, setStatus] = useState('AI is asking first question...');
+  const [status, setStatus] = useState('Preparing your interview...');
   const [conversationHistory, setConversationHistory] = useState([]);
   const [hasInitialized, setHasInitialized] = useState(false);
   
@@ -23,7 +26,7 @@ export default function BehavioralInterview() {
   const currentAudioRef = useRef(null);
 
   useEffect(() => {
-    if (hasInitialized) return; // Only run once
+    if (hasInitialized) return;
     
     setHasInitialized(true);
     
@@ -55,12 +58,12 @@ export default function BehavioralInterview() {
       
       audio.onended = () => {
         setAiSpeaking(false);
-        setStatus('Your turn to speak. Click mic when ready.');
+        setStatus('Your turn. Click the microphone when ready.');
       };
     } catch (error) {
       console.error('TTS error:', error);
       setAiSpeaking(false);
-      setStatus('Your turn to speak. Click mic when ready.');
+      setStatus('Your turn. Click the microphone when ready.');
     }
   };
 
@@ -82,16 +85,16 @@ export default function BehavioralInterview() {
         },
         (error) => {
           console.error('Deepgram error:', error);
-          setStatus('Microphone error');
+          setStatus('Microphone error. Please try again.');
           setIsListening(false);
         }
       );
       
       await deepgramRef.current.connect();
       setIsListening(true);
-      setStatus('Listening... Click again to stop');
+      setStatus('Listening... Click again when finished.');
     } catch (error) {
-      setStatus('Failed to start microphone');
+      setStatus('Failed to access microphone.');
     }
   };
 
@@ -104,12 +107,12 @@ export default function BehavioralInterview() {
     
     const finalTranscript = transcript.trim();
     if (finalTranscript.length < 20) {
-      setStatus('Response too short. Try again.');
+      setStatus('Response too short. Please try again.');
       setTranscript('');
       return;
     }
     
-    setStatus('Processing...');
+    setStatus('Processing your response...');
     handleResponse(finalTranscript);
   };
 
@@ -122,21 +125,21 @@ export default function BehavioralInterview() {
       setConversationHistory(newHistory);
       
       if (currentQuestionIndex < questions.length - 1) {
-        await speakText("Great. Let's move to the next question.");
+        await speakText("Great answer. Let's continue with the next question.");
         setCurrentQuestionIndex(currentQuestionIndex + 1);
         setTranscript('');
         setTimeout(() => {
           speakQuestion(questions[currentQuestionIndex + 1], currentQuestionIndex + 1);
         }, 2000);
       } else {
-        await speakText("Great job! Let's review your responses.");
+        await speakText("Excellent work! Let me analyze your responses.");
         setTimeout(() => {
           generateAllFeedback(newHistory);
         }, 2000);
       }
     } catch (error) {
       console.error('Error processing response:', error);
-      setStatus('Error processing. Try again.');
+      setStatus('Error processing. Please try again.');
     }
   };
 
@@ -150,7 +153,7 @@ export default function BehavioralInterview() {
       return new Promise(resolve => {
         audio.onended = () => {
           setAiSpeaking(false);
-          setStatus('Your turn to speak. Click mic when ready.');
+          setStatus('Your turn. Click the microphone when ready.');
           resolve();
         };
       });
@@ -161,7 +164,7 @@ export default function BehavioralInterview() {
   };
 
   const generateAllFeedback = async (history) => {
-    setStatus('Generating feedback...');
+    setStatus('Generating your feedback...');
     
     try {
       const evaluations = [];
@@ -183,77 +186,171 @@ export default function BehavioralInterview() {
       });
     } catch (error) {
       console.error('Error generating feedback:', error);
-      setStatus('Error generating feedback');
+      setStatus('Error generating feedback. Please try again.');
     }
   };
 
   if (questions.length === 0) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
-        <div className="text-xl">Loading questions...</div>
+      <div className="min-h-screen bg-apple-gradient flex items-center justify-center">
+        <div className="text-center">
+          <div className={`w-12 h-12 mx-auto mb-4 border-4 ${isDark ? 'border-gray-700 border-t-blue-400' : 'border-gray-200 border-t-blue-500'} rounded-full animate-spin`} />
+          <p className="text-apple-body">Loading your interview...</p>
+        </div>
       </div>
     );
   }
 
+  const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-      <div className="max-w-3xl w-full">
-        <div className="bg-white rounded-2xl p-8 shadow-lg">
-          <div className="mb-6">
-            <div className="flex justify-between items-center mb-4">
-              <h1 className="text-3xl font-bold text-gray-900">Behavioral Interview</h1>
-              <span className="text-lg font-semibold text-blue-600">
-                Question {currentQuestionIndex + 1} / {questions.length}
-              </span>
+    <div className="min-h-screen bg-apple-gradient">
+      {/* Decorative blobs */}
+      <div className="blob blob-green w-72 h-72 top-20 right-20 fixed opacity-20" />
+      <div className="blob blob-blue w-64 h-64 bottom-20 left-10 fixed opacity-15" />
+
+      {/* Navigation */}
+      <nav className="glass fixed top-0 left-0 right-0 z-50 border-b border-gray-200/50">
+        <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
+          <button 
+            onClick={() => navigate('/')}
+            className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+            <span className="font-medium">Exit</span>
+          </button>
+          
+          <div className="flex items-center gap-3">
+            <span className="pill-apple-green text-xs font-semibold">Behavioral</span>
+            <span className="text-sm font-medium text-gray-900">
+              {currentQuestionIndex + 1} of {questions.length}
+            </span>
+            <ThemeToggle />
+          </div>
+        </div>
+        
+        {/* Progress bar */}
+        <div className="progress-apple">
+          <div className="progress-apple-fill" style={{ width: `${progress}%` }} />
+        </div>
+      </nav>
+
+      {/* Main Content */}
+      <main className="pt-28 pb-12 px-6">
+        <div className="max-w-3xl mx-auto">
+          {/* Question Card */}
+          <div className="card-apple p-8 mb-8 opacity-0 animate-fadeInUp" style={{ animationDelay: '0.1s', animationFillMode: 'forwards' }}>
+            <div className="flex items-start gap-4 mb-6">
+              <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center">
+                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div className="flex-1">
+                <span className="text-sm font-medium text-gray-400 mb-1 block">Question {currentQuestionIndex + 1}</span>
+                <p className="text-xl font-medium text-gray-900 leading-relaxed">
+                  {questions[currentQuestionIndex]}
+                </p>
+              </div>
             </div>
-            <div className="h-2 bg-gray-200 rounded-full">
-              <div 
-                className="h-2 bg-blue-600 rounded-full transition-all"
-                style={{ width: `${((currentQuestionIndex + 1) / questions.length) * 100}%` }}
-              ></div>
+
+            {/* STAR Method Hint */}
+            <div className={`${isDark ? 'bg-gray-800' : 'bg-gray-50'} rounded-xl p-4 border ${isDark ? 'border-gray-700' : 'border-gray-100'}`}>
+              <p className="text-sm font-medium text-gray-700 mb-2">💡 Use the STAR Method</p>
+              <div className="flex flex-wrap gap-2">
+                <span className="pill-apple text-xs">Situation</span>
+                <span className="pill-apple text-xs">Task</span>
+                <span className="pill-apple text-xs">Action</span>
+                <span className="pill-apple text-xs">Result</span>
+              </div>
             </div>
           </div>
 
-          <div className="bg-gradient-to-r from-green-50 to-green-100 rounded-xl p-6 mb-6 border-2 border-green-200">
-            <p className="text-xl text-gray-800 font-medium">
-              {questions[currentQuestionIndex]}
-            </p>
-          </div>
-
-          <div className="mb-6 text-center">
-            <p className={`text-lg font-semibold ${
-              aiSpeaking ? 'text-purple-600' : 
-              isListening ? 'text-green-600' : 'text-gray-700'
+          {/* Status Indicator */}
+          <div className="text-center mb-8 opacity-0 animate-fadeInUp" style={{ animationDelay: '0.2s', animationFillMode: 'forwards' }}>
+            <div className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full transition-all ${
+              aiSpeaking 
+                ? isDark ? 'bg-purple-900/40 text-purple-300' : 'bg-purple-100 text-purple-700'
+                : isListening 
+                  ? isDark ? 'bg-green-900/40 text-green-300' : 'bg-green-100 text-green-700'
+                  : isDark ? 'bg-gray-800 text-gray-300' : 'bg-gray-100 text-gray-700'
             }`}>
-              {status}
-            </p>
+              {aiSpeaking && (
+                <div className="flex gap-1">
+                  <span className={`w-2 h-2 ${isDark ? 'bg-purple-400' : 'bg-purple-500'} rounded-full animate-bounce`} style={{ animationDelay: '0ms' }} />
+                  <span className={`w-2 h-2 ${isDark ? 'bg-purple-400' : 'bg-purple-500'} rounded-full animate-bounce`} style={{ animationDelay: '150ms' }} />
+                  <span className={`w-2 h-2 ${isDark ? 'bg-purple-400' : 'bg-purple-500'} rounded-full animate-bounce`} style={{ animationDelay: '300ms' }} />
+                </div>
+              )}
+              {isListening && (
+                <div className={`w-3 h-3 ${isDark ? 'bg-green-400' : 'bg-green-500'} rounded-full animate-pulse`} />
+              )}
+              <span className="font-medium text-sm">{status}</span>
+            </div>
           </div>
 
-          <div className="flex flex-col items-center space-y-4 mb-6">
+          {/* Microphone Button */}
+          <div className="flex justify-center mb-8 opacity-0 animate-fadeInUp" style={{ animationDelay: '0.3s', animationFillMode: 'forwards' }}>
             <div className="relative">
+              {/* Pulse rings when listening */}
               {isListening && (
-                <div className="absolute inset-0 rounded-full bg-green-500 animate-pulse"></div>
+                <>
+                  <div className="pulse-ring" />
+                  <div className="pulse-ring" style={{ animationDelay: '0.5s' }} />
+                </>
               )}
+              
               <button
                 onClick={isListening ? stopListening : startListening}
                 disabled={aiSpeaking}
-                className={`relative w-32 h-32 rounded-full flex items-center justify-center transition-all ${
-                  aiSpeaking ? 'bg-purple-400 cursor-not-allowed' :
-                  isListening ? 'bg-green-500 hover:bg-green-600' : 
-                  'bg-blue-600 hover:bg-blue-700'
+                className={`relative w-28 h-28 rounded-full flex items-center justify-center transition-all duration-300 ${
+                  aiSpeaking 
+                    ? 'bg-gradient-to-br from-purple-400 to-purple-500 cursor-not-allowed opacity-70' 
+                    : isListening 
+                      ? 'bg-gradient-to-br from-green-400 to-emerald-500 scale-110 shadow-2xl shadow-green-500/30' 
+                      : 'bg-gradient-to-br from-blue-500 to-indigo-600 hover:scale-105 shadow-xl shadow-blue-500/20 hover:shadow-2xl hover:shadow-blue-500/30'
                 }`}
               >
-                <svg className="w-16 h-16 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clipRule="evenodd" />
-                </svg>
+                {aiSpeaking ? (
+                  <svg className="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
+                    <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
+                  </svg>
+                ) : isListening ? (
+                  <svg className="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 24 24">
+                    <rect x="6" y="6" width="12" height="12" rx="2" />
+                  </svg>
+                ) : (
+                  <svg className="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
+                    <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
+                  </svg>
+                )}
               </button>
             </div>
           </div>
 
+          {/* Instructions */}
+          <div className="text-center mb-8 opacity-0 animate-fadeInUp" style={{ animationDelay: '0.4s', animationFillMode: 'forwards' }}>
+            <p className="text-apple-caption">
+              {aiSpeaking 
+                ? 'Listen to the AI interviewer...' 
+                : isListening 
+                  ? 'Speaking... Click the button when finished.' 
+                  : 'Click the microphone to start recording your answer.'}
+            </p>
+          </div>
+
+          {/* Transcript Display */}
           {(transcript || interimTranscript) && (
-            <div className="bg-gray-50 rounded-xl p-4 mb-6 min-h-[100px]">
-              <p className="text-sm font-semibold text-gray-600 mb-2">You're saying:</p>
-              <p className="text-gray-800">
+            <div className="card-apple p-6 opacity-0 animate-scaleIn" style={{ animationFillMode: 'forwards' }}>
+              <div className="flex items-center gap-2 mb-3">
+                <div className={`w-2 h-2 ${isDark ? 'bg-green-400' : 'bg-green-500'} rounded-full animate-pulse`} />
+                <span className="text-sm font-medium text-gray-600">Your response</span>
+              </div>
+              <p className="text-gray-900 leading-relaxed">
                 {transcript}
                 {interimTranscript && (
                   <span className="text-gray-400 italic"> {interimTranscript}</span>
@@ -261,15 +358,8 @@ export default function BehavioralInterview() {
               </p>
             </div>
           )}
-
-          <button
-            onClick={() => navigate('/')}
-            className="w-full px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
-          >
-            Exit Interview
-          </button>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
