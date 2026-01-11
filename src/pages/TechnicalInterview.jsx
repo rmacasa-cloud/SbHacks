@@ -283,6 +283,19 @@ export default function TechnicalInterview() {
             <textarea
               value={code}
               onChange={(e) => setCode(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Tab') {
+                  e.preventDefault();
+                  const start = e.target.selectionStart;
+                  const end = e.target.selectionEnd;
+                  const newValue = code.substring(0, start) + '    ' + code.substring(end);
+                  setCode(newValue);
+                  // Set cursor position after the tab
+                  setTimeout(() => {
+                    e.target.selectionStart = e.target.selectionEnd = start + 4;
+                  }, 0);
+                }
+              }}
               placeholder={`Write your ${language} solution here...\n\nFunction signature, logic, etc.`}
               className={`w-full h-64 px-4 py-3 border-2 rounded-lg font-mono text-sm focus:border-blue-500 focus:outline-none resize-none ${
                 darkMode ? 'bg-gray-900 text-gray-200 border-gray-700' : 'bg-white text-gray-900 border-gray-300'
