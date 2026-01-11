@@ -15,17 +15,16 @@ const DIFFICULTY_CONFIG = {
 };
 
 export default function TechnicalInterview() {
+  const { darkMode } = useTheme();
   const navigate = useNavigate();
   const { isDark } = useTheme();
   const [searchParams] = useSearchParams();
   
-  // Setup phase
   const [setupComplete, setSetupComplete] = useState(false);
   const [difficulty, setDifficulty] = useState('medium');
   const [topic, setTopic] = useState('Arrays & Strings');
   const [language, setLanguage] = useState('Python');
   
-  // Interview phase
   const [question, setQuestion] = useState(null);
   const [code, setCode] = useState('');
   const [isListening, setIsListening] = useState(false);
@@ -159,7 +158,6 @@ export default function TechnicalInterview() {
     }
   };
 
-  // Setup screen
   if (!setupComplete) {
     return (
       <div className="min-h-screen bg-apple-gradient">
@@ -284,7 +282,6 @@ export default function TechnicalInterview() {
     );
   }
 
-  // Interview screen
   return (
     <div className="min-h-screen bg-apple-gradient">
       {/* Decorative blobs */}

@@ -7,6 +7,7 @@ import { useTheme } from '../context/ThemeContext';
 import ThemeToggle from '../components/ThemeToggle';
 
 export default function BehavioralInterview() {
+  const { darkMode } = useTheme();
   const navigate = useNavigate();
   const { isDark } = useTheme();
   const [searchParams] = useSearchParams();

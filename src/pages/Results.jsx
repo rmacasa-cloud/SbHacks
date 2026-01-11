@@ -4,6 +4,7 @@ import { useTheme } from '../context/ThemeContext';
 import ThemeToggle from '../components/ThemeToggle';
 
 export default function Results() {
+  const { darkMode } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const { isDark } = useTheme();
